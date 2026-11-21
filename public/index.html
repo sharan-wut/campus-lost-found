@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Search lost and found reports from across the SAI University campus."
+    />
+    <title>Campus Lost and Found | SAI University</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="Campus Lost and Found home">
+          <span class="brand__mark" aria-hidden="true">LF</span>
+          <span>
+            <span class="brand__name">Campus Lost &amp; Found</span>
+            <span class="brand__sub">SAI University</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html" aria-current="page">Board</a>
+          <a href="report.html">Report an item</a>
+          <span id="nav-auth"><a href="login.html">Login</a></span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero__inner">
+          <p class="eyebrow">Campus notice board · updated live</p>
+          <h1 id="hero-heading">Lost something? Found something? Start here.</h1>
+          <p class="hero__lead">
+            Search reports from the library, hostels, cafeteria and classrooms. If you spot your
+            item, open the report and follow the contact instructions.
+          </p>
+
+          <form id="filters-form" class="filters" role="search">
+            <div class="search-row field">
+              <label for="q">Search the board</label>
+              <input
+                id="q"
+                name="q"
+                type="search"
+                placeholder="Headphones, ID card, Library..."
+                autocomplete="off"
+              />
+            </div>
+
+            <fieldset class="filter-group">
+              <legend>Refine results</legend>
+
+              <div class="field">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                  <option value="">All categories</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Books">Books</option>
+                  <option value="ID Cards">ID Cards</option>
+                  <option value="Clothing">Clothing</option>
+                  <option value="Keys">Keys</option>
+                  <option value="Bags">Bags</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="location">Campus area</label>
+                <input
+                  id="location"
+                  name="location"
+                  type="search"
+                  placeholder="Any building or area"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field">
+                <label for="type">Report type</label>
+                <select id="type" name="type">
+                  <option value="">Lost and found</option>
+                  <option value="lost">Lost</option>
+                  <option value="found">Found</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="sort">Sort by</label>
+                <select id="sort" name="sort">
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <button class="btn btn-primary" type="submit">Search the board</button>
+          </form>
+
+          <div class="hero-actions" aria-label="Report legend">
+            <span class="legend-chip legend-lost">Lost</span>
+            <span class="legend-chip legend-found">Found</span>
+            <a class="btn btn-ghost btn-small" href="report.html">Report an item</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Latest reports</p>
+            <h2 id="results-heading">What the campus has seen</h2>
+          </div>
+          <p id="result-count" role="status" aria-live="polite">Loading reports...</p>
+        </div>
+
+        <div id="items-grid" class="items-grid" aria-live="polite">
+          <div class="state"><h3>Loading reports...</h3><p>Fetching the latest campus notices.</p></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
+    </footer>
+
+    <script type="module" src="js/home.js"></script>
+  </body>
+</html>

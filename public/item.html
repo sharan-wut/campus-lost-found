@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="View one lost or found report from the campus board." />
+    <title>Item details | Campus Lost and Found</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="Campus Lost and Found home">
+          <span class="brand__mark" aria-hidden="true">LF</span>
+          <span>
+            <span class="brand__name">Campus Lost &amp; Found</span>
+            <span class="brand__sub">SAI University</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Board</a>
+          <a href="report.html">Report an item</a>
+          <span id="nav-auth"><a href="login.html">Login</a></span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="page">
+      <header class="page-head detail-page-head">
+        <p class="eyebrow eyebrow-dark">Notice details</p>
+        <h1>Item report</h1>
+        <a class="back-link" href="index.html">← Back to the board</a>
+      </header>
+
+      <article id="item-detail" class="detail-card" aria-live="polite">
+        <div class="state"><h3>Loading report...</h3><p>Fetching this notice from the database.</p></div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
+    </footer>
+
+    <script type="module" src="js/item.js"></script>
+  </body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Report a lost or found item on the SAI University campus." />
+    <title>Report an item | Campus Lost and Found</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="Campus Lost and Found home">
+          <span class="brand__mark" aria-hidden="true">LF</span>
+          <span>
+            <span class="brand__name">Campus Lost &amp; Found</span>
+            <span class="brand__sub">SAI University</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Board</a>
+          <a href="report.html" aria-current="page">Report an item</a>
+          <span id="nav-auth"><a href="login.html">Login</a></span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="page">
+      <header class="page-head">
+        <p class="eyebrow eyebrow-dark">New notice</p>
+        <h1>Report an item</h1>
+        <p>
+          Add enough detail that the owner can recognise their belongings. Your report appears on
+          the public board as soon as it is saved.
+        </p>
+      </header>
+
+      <div class="form-layout">
+        <form id="report-form" class="report-form" novalidate>
+          <fieldset>
+            <legend>1. Did you lose it or find it?</legend>
+            <div class="type-options">
+              <label class="type-option">
+                <input type="radio" name="type" value="lost" checked />
+                <span>I lost something</span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="type" value="found" />
+                <span>I found something</span>
+              </label>
+            </div>
+            <p id="type-error" class="field-error" aria-live="polite"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend>2. Item details</legend>
+
+            <div class="field">
+              <label for="title">Item name</label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                required
+                minlength="3"
+                maxlength="100"
+                placeholder="e.g. Black wireless headphones"
+              />
+              <p id="title-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" name="category" required>
+                <option value="" selected disabled>Choose a category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Books">Books</option>
+                <option value="ID Cards">ID Cards</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Keys">Keys</option>
+                <option value="Bags">Bags</option>
+                <option value="Other">Other</option>
+              </select>
+              <p id="category-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                required
+                minlength="10"
+                maxlength="1000"
+                rows="5"
+                placeholder="Colour, brand, marks, contents, or anything that identifies it."
+              ></textarea>
+              <p id="description-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="location">Where was it lost or found?</label>
+              <input
+                id="location"
+                name="location"
+                type="text"
+                required
+                maxlength="120"
+                placeholder="e.g. Library - 2nd Floor Reading Hall"
+              />
+              <p id="location-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="date">Date</label>
+              <input id="date" name="date" type="date" required />
+              <p id="date-error" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="imageUrl">Photo link (optional)</label>
+              <input
+                id="imageUrl"
+                name="imageUrl"
+                type="url"
+                maxlength="500"
+                placeholder="https://example.com/photo.jpg"
+              />
+              <p class="hint">Paste a photo URL for now. File uploads can be added in a later step.</p>
+              <p id="imageUrl-error" class="field-error" aria-live="polite"></p>
+            </div>
+          </fieldset>
+
+          <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="form-actions">
+            <button id="submit-button" class="btn btn-primary" type="submit">Publish report</button>
+            <a class="btn btn-quiet" href="index.html">Cancel</a>
+          </div>
+        </form>
+
+        <aside class="tips-card" aria-labelledby="tips-heading">
+          <p class="eyebrow">A good notice</p>
+          <h2 id="tips-heading">Helps the right person find it</h2>
+          <ol>
+            <li>Name the exact building or landmark.</li>
+            <li>Mention colours, brand and any damage.</li>
+            <li>Do not post phone numbers or hostel room numbers publicly.</li>
+            <li>Check the board first - it may already be listed.</li>
+          </ol>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
+    </footer>
+
+    <script type="module" src="js/report.js"></script>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Your reports and claims on the campus lost and found portal." />
+    <title>My Dashboard | Campus Lost and Found</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="Campus Lost and Found home">
+          <span class="brand__mark" aria-hidden="true">LF</span>
+          <span>
+            <span class="brand__name">Campus Lost &amp; Found</span>
+            <span class="brand__sub">SAI University</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Board</a>
+          <a href="report.html">Report an item</a>
+          <span id="nav-auth"></span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="page">
+      <header class="page-head">
+        <p class="eyebrow eyebrow-dark">Private area</p>
+        <h1>My Dashboard</h1>
+        <p id="user-summary" role="status" aria-live="polite">Checking your session...</p>
+      </header>
+
+      <section class="dashboard-section" aria-labelledby="my-reports-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Published by you</p>
+            <h2 id="my-reports-heading">My reports</h2>
+          </div>
+          <a class="btn btn-primary btn-small" href="report.html">Report an item</a>
+        </div>
+        <div id="my-reports" class="items-grid" aria-live="polite">
+          <div class="state"><h3>Loading your reports...</h3></div>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="my-claims-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Requests you made</p>
+            <h2 id="my-claims-heading">My claims</h2>
+          </div>
+        </div>
+        <div id="my-claims" class="claim-list" aria-live="polite">
+          <div class="state"><h3>Loading your claims...</h3></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
+    </footer>
+
+    <script type="module" src="js/dashboard.js"></script>
+  </body>
+</html>

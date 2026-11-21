@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Secrets and local environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test / build output
+coverage/
+dist/
+
+# Future upload folder (files stay local, folder is tracked)
+uploads/*
+!uploads/.gitkeep

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Admin review queue for item claims." />
+    <title>Admin | Campus Lost and Found</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="Campus Lost and Found home">
+          <span class="brand__mark" aria-hidden="true">LF</span>
+          <span>
+            <span class="brand__name">Campus Lost &amp; Found</span>
+            <span class="brand__sub">SAI University</span>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="index.html">Board</a>
+          <a href="report.html">Report an item</a>
+          <span id="nav-auth"></span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="page">
+      <header class="page-head">
+        <p class="eyebrow eyebrow-dark">Admin tools</p>
+        <h1>Claim review queue</h1>
+        <p>Review pending claims and mark handed-over items as returned.</p>
+      </header>
+
+      <section class="dashboard-section" aria-labelledby="pending-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Needs attention</p>
+            <h2 id="pending-heading">Pending claims</h2>
+          </div>
+          <p id="claim-count" role="status" aria-live="polite">Loading...</p>
+        </div>
+        <div id="admin-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+        <div id="pending-claims" class="claim-list" aria-live="polite">
+          <div class="state"><h3>Loading claims...</h3></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
+    </footer>
+
+    <script type="module" src="js/admin.js"></script>
+  </body>
+</html>
