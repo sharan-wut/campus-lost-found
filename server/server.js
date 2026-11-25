@@ -13,6 +13,7 @@ import { connectDB } from './config/db.js';
 import itemsRouter from './routes/items.js';
 import authRouter from './routes/auth.js';
 import claimsRouter from './routes/claims.js';
+import adminRouter from './routes/admin.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 // Load variables from .env into process.env (PORT, MONGO_URI, NODE_ENV).
@@ -73,6 +74,9 @@ app.use('/api/auth', authRouter);
 
 // Claims are mounted at /api because they use both /api/claims/... and /api/items/:id/claims.
 app.use('/api', claimsRouter);
+
+// Admin dashboard routes have their own protect + admin role checks inside the router.
+app.use('/api/admin', adminRouter);
 
 // --- Fallback and error middleware (must be last) ----------------------------
 app.use(notFoundHandler);

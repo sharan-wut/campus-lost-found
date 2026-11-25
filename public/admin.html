@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Admin review queue for item claims." />
-    <title>Admin | Campus Lost and Found</title>
+    <meta name="description" content="Admin dashboard with statistics, charts and management tables." />
+    <title>Admin Dashboard | Campus Lost and Found</title>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -31,21 +31,125 @@
     <main id="main-content" class="page">
       <header class="page-head">
         <p class="eyebrow eyebrow-dark">Admin tools</p>
-        <h1>Claim review queue</h1>
-        <p>Review pending claims and mark handed-over items as returned.</p>
+        <h1>Admin Dashboard</h1>
+        <p>Monitor live database statistics, review claims and manage item status.</p>
+        <div id="admin-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
       </header>
 
-      <section class="dashboard-section" aria-labelledby="pending-heading">
+      <section class="dashboard-section" aria-labelledby="stats-heading">
         <div class="section-head">
           <div>
-            <p class="eyebrow eyebrow-dark">Needs attention</p>
-            <h2 id="pending-heading">Pending claims</h2>
+            <p class="eyebrow eyebrow-dark">Live totals</p>
+            <h2 id="stats-heading">Portal at a glance</h2>
           </div>
-          <p id="claim-count" role="status" aria-live="polite">Loading...</p>
         </div>
-        <div id="admin-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+        <div class="stats-grid" aria-live="polite">
+          <article class="stat-card"><p>Items</p><strong id="stat-items">…</strong></article>
+          <article class="stat-card"><p>Users</p><strong id="stat-users">…</strong></article>
+          <article class="stat-card"><p>Claims</p><strong id="stat-claims">…</strong></article>
+          <article class="stat-card"><p>Pending claims</p><strong id="stat-pending">…</strong></article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="charts-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Objective 6</p>
+            <h2 id="charts-heading">Dashboard charts</h2>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="chart-card">
+            <canvas id="type-chart" class="chart-canvas" aria-label="Doughnut chart of lost and found items" role="img"></canvas>
+            <p id="type-empty" class="chart-empty" hidden>No item reports to chart yet.</p>
+          </article>
+          <article class="chart-card">
+            <canvas id="category-chart" class="chart-canvas" aria-label="Bar chart of items by category" role="img"></canvas>
+            <p id="category-empty" class="chart-empty" hidden>No category data to chart yet.</p>
+          </article>
+          <article class="chart-card">
+            <canvas id="claims-chart" class="chart-canvas" aria-label="Doughnut chart of claims by status" role="img"></canvas>
+            <p id="claims-empty" class="chart-empty" hidden>No claims to chart yet.</p>
+          </article>
+          <article class="chart-card chart-card--wide">
+            <canvas id="daily-chart" class="chart-canvas" aria-label="Line chart of items reported per day over the last 14 days" role="img"></canvas>
+            <p id="daily-empty" class="chart-empty" hidden>No recent daily reports to chart yet.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="items-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Manage reports</p>
+            <h2 id="items-heading">Items</h2>
+          </div>
+          <p id="items-page-info" role="status" aria-live="polite">Loading...</p>
+        </div>
+
+        <form id="item-filter-form" class="filter-bar">
+          <input id="item-search" name="q" type="search" placeholder="Search title or location" aria-label="Search items" />
+          <select id="item-status-filter" name="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="claimed">Claimed</option>
+            <option value="returned">Returned</option>
+          </select>
+          <select id="item-type-filter" name="type" aria-label="Filter by type">
+            <option value="">All types</option>
+            <option value="lost">Lost</option>
+            <option value="found">Found</option>
+          </select>
+          <button class="btn btn-primary btn-small" type="submit">Apply</button>
+        </form>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Category</th><th>Status</th><th>Reported</th><th>Change status</th><th>Action</th></tr></thead>
+            <tbody id="items-table-body"><tr><td colspan="6">Loading items...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="items-prev" class="btn btn-quiet btn-small" type="button">← Previous</button>
+          <button id="items-next" class="btn btn-quiet btn-small" type="button">Next →</button>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="claims-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Review requests</p>
+            <h2 id="claims-heading">Claims</h2>
+          </div>
+          <div class="filter-bar filter-bar--compact">
+            <label for="claim-status-filter">Status</label>
+            <select id="claim-status-filter">
+              <option value="pending" selected>Pending</option>
+              <option value="">All</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <p id="claim-count" role="status" aria-live="polite">Loading...</p>
+          </div>
+        </div>
         <div id="pending-claims" class="claim-list" aria-live="polite">
           <div class="state"><h3>Loading claims...</h3></div>
+        </div>
+      </section>
+
+      <section class="dashboard-section" aria-labelledby="users-heading">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-dark">Read-only</p>
+            <h2 id="users-heading">Users</h2>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody id="users-table-body"><tr><td colspan="4">Loading users...</td></tr></tbody>
+          </table>
         </div>
       </section>
     </main>
@@ -54,6 +158,7 @@
       <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
     </footer>
 
+    <script src="/vendor/chart.umd.js"></script>
     <script type="module" src="js/admin.js"></script>
   </body>
 </html>

@@ -1,59 +1,267 @@
 // public/js/admin.js
-// Admin-only review queue. The server still checks the role; this page only hides it from others.
+// Admin-only dashboard: live stats, Chart.js charts and management tables.
 
-import { getClaims, reviewClaim } from './api.js';
+import {
+  getAdminItems,
+  updateAdminItemStatus,
+  deleteAdminItem,
+  getAdminClaims,
+  getAdminUsers,
+  getAdminStats,
+  reviewClaim
+} from './api.js';
 import { initNav, refreshSession, requireLogin } from './auth.js';
-import { escapeHtml } from './utils.js';
 import { renderClaimsList, bindReviewButtons } from './claims.js';
+import { renderAdminCharts } from './charts.js';
+import { escapeHtml, formatDate, safeStatusClass } from './utils.js';
 
-const count = document.getElementById('claim-count');
+const ITEM_STATUSES = ['open', 'claimed', 'returned'];
+
 const feedback = document.getElementById('admin-feedback');
-const list = document.getElementById('pending-claims');
+const statItems = document.getElementById('stat-items');
+const statUsers = document.getElementById('stat-users');
+const statClaims = document.getElementById('stat-claims');
+const statPending = document.getElementById('stat-pending');
+const itemsBody = document.getElementById('items-table-body');
+const itemsPageInfo = document.getElementById('items-page-info');
+const itemsPrev = document.getElementById('items-prev');
+const itemsNext = document.getElementById('items-next');
+const claimsContainer = document.getElementById('pending-claims');
+const claimCount = document.getElementById('claim-count');
+const claimFilter = document.getElementById('claim-status-filter');
+const usersBody = document.getElementById('users-table-body');
+
+let currentPage = 1;
+let currentFilters = {};
 
 initNav();
 
-function showState(title, message) {
-  list.innerHTML = `
-    <div class="state state-error">
-      <h3>${escapeHtml(title)}</h3>
-      <p>${escapeHtml(message)}</p>
-    </div>
+function showFeedback(message, kind = 'success') {
+  if (!feedback) return;
+  feedback.className = `form-feedback feedback-${kind}`;
+  feedback.textContent = message;
+  feedback.hidden = false;
+}
+
+function renderState(container, title, message, colspan = 1) {
+  container.innerHTML = `
+    <tr>
+      <td colspan="${colspan}">
+        <div class="state">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(message)}</p>
+        </div>
+      </td>
+    </tr>
   `;
 }
 
-function showFeedback(message, kind = 'success') {
-  feedback.replaceChildren();
-  feedback.className = `form-feedback feedback-${kind}`;
-  feedback.hidden = false;
-  feedback.textContent = message;
+function titleCase(value) {
+  return String(value || '').replace(/^./, (letter) => letter.toUpperCase());
+}
+
+/** Update the four numbers and hand the aggregation result to charts.js. */
+async function loadStats() {
+  try {
+    const result = await getAdminStats();
+    const totals = result.stats?.totals || {};
+    statItems.textContent = totals.items ?? 0;
+    statUsers.textContent = totals.users ?? 0;
+    statClaims.textContent = totals.claims ?? 0;
+    statPending.textContent = totals.pendingClaims ?? 0;
+    renderAdminCharts(result.stats);
+  } catch (error) {
+    [statItems, statUsers, statClaims, statPending].forEach((node) => {
+      node.textContent = '—';
+    });
+    showFeedback(error.message || 'Could not load statistics.', 'error');
+  }
+}
+
+async function loadItems() {
+  const params = { page: currentPage, limit: 10, ...currentFilters };
+  Object.keys(params).forEach((key) => {
+    if (params[key] === '') delete params[key];
+  });
+
+  try {
+    const result = await getAdminItems(params);
+    const items = result.data || [];
+    const pagination = result.pagination || { page: 1, pages: 1, total: items.length };
+
+    itemsPageInfo.textContent = `${result.count || 0} of ${pagination.total} · page ${pagination.page}/${pagination.pages}`;
+    itemsPrev.disabled = pagination.page <= 1;
+    itemsNext.disabled = pagination.page >= pagination.pages;
+
+    if (!items.length) {
+      renderState(itemsBody, 'No items found', 'Try clearing the filters.', 6);
+      return;
+    }
+
+    itemsBody.innerHTML = items
+      .map((item) => {
+        const itemId = String(item._id);
+        const statusOptions = ITEM_STATUSES.map(
+          (status) =>
+            `<option value="${status}"${item.status === status ? ' selected' : ''}>${titleCase(status)}</option>`
+        ).join('');
+
+        return `
+          <tr>
+            <td>
+              <a href="item.html?id=${encodeURIComponent(itemId)}">${escapeHtml(item.title)}</a>
+              <small class="table-sub">${titleCase(item.type)} · ${escapeHtml(item.category)}</small>
+            </td>
+            <td>${escapeHtml(item.location)}</td>
+            <td><span class="status-pill ${safeStatusClass(item.status)}">${escapeHtml(item.status)}</span></td>
+            <td>${escapeHtml(formatDate(item.date))}</td>
+            <td>
+              <select data-item-status data-id="${escapeHtml(itemId)}" data-previous="${escapeHtml(item.status)}" aria-label="Change status for ${escapeHtml(item.title)}">
+                ${statusOptions}
+              </select>
+            </td>
+            <td>
+              <button class="btn btn-quiet btn-small" type="button" data-delete-item data-id="${escapeHtml(itemId)}">Delete</button>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  } catch (error) {
+    renderState(itemsBody, 'Could not load items', error.message, 6);
+  }
 }
 
 async function loadClaims() {
-  const claims = await getClaims('pending');
-  count.textContent = `${claims.length} pending`;
-  list.innerHTML = renderClaimsList(claims, { canReview: true, showClaimant: true });
+  try {
+    const result = await getAdminClaims(claimFilter.value);
+    const claims = result.data || [];
+    claimCount.textContent = `${result.count || 0} claim${result.count === 1 ? '' : 's'}`;
 
-  bindReviewButtons(list, async (claimId, status) => {
-    await reviewClaim(claimId, status);
-    await loadClaims();
-    showFeedback(`Claim ${status}.`);
-  });
+    claimsContainer.innerHTML = renderClaimsList(claims, {
+      canReview: true,
+      showClaimant: true
+    });
+
+    bindReviewButtons(claimsContainer, async (claimId, status) => {
+      await reviewClaim(claimId, status);
+      showFeedback(`Claim ${status}.`);
+      await Promise.all([loadClaims(), loadItems(), loadStats()]);
+    });
+  } catch (error) {
+    claimCount.textContent = '—';
+    claimsContainer.innerHTML = `<div class="state state-error"><h3>Could not load claims</h3><p>${escapeHtml(error.message)}</p></div>`;
+  }
 }
+
+async function loadUsers() {
+  try {
+    const result = await getAdminUsers();
+    const users = result.data || [];
+
+    if (!users.length) {
+      renderState(usersBody, 'No users found', 'Registered users appear here.', 4);
+      return;
+    }
+
+    usersBody.innerHTML = users
+      .map(
+        (user) => `
+          <tr>
+            <td>${escapeHtml(user.name)}</td>
+            <td>${escapeHtml(user.email)}</td>
+            <td><span class="role-pill ${user.role === 'admin' ? 'role-pill--admin' : ''}">${escapeHtml(user.role)}</span></td>
+            <td>${escapeHtml(formatDate(user.createdAt))}</td>
+          </tr>
+        `
+      )
+      .join('');
+  } catch (error) {
+    renderState(usersBody, 'Could not load users', error.message, 4);
+  }
+}
+
+// One listener handles every status dropdown in the items table.
+itemsBody.addEventListener('change', async (event) => {
+  const select = event.target.closest('[data-item-status]');
+  if (!select) return;
+
+  const previous = select.dataset.previous || ITEM_STATUSES[0];
+  select.disabled = true;
+
+  try {
+    await updateAdminItemStatus(select.dataset.id, select.value);
+    showFeedback(`Item marked ${select.value}.`);
+    await Promise.all([loadItems(), loadClaims(), loadStats()]);
+  } catch (error) {
+    select.value = previous;
+    showFeedback(error.message || 'Could not change status.', 'error');
+  } finally {
+    select.disabled = false;
+  }
+});
+
+// One listener handles every Delete button in the items table.
+itemsBody.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-delete-item]');
+  if (!button) return;
+  if (!window.confirm('Delete this item and all claims on it? This cannot be undone.')) return;
+
+  button.disabled = true;
+  try {
+    await deleteAdminItem(button.dataset.id);
+    showFeedback('Item and its claims deleted.');
+    await Promise.all([loadItems(), loadClaims(), loadStats()]);
+  } catch (error) {
+    showFeedback(error.message || 'Could not delete the item.', 'error');
+    button.disabled = false;
+  }
+});
+
+// Filters: submit button plus changing a dropdown/search directly.
+const filterForm = document.getElementById('item-filter-form');
+const searchInput = document.getElementById('item-search');
+const statusFilter = document.getElementById('item-status-filter');
+const typeFilter = document.getElementById('item-type-filter');
+
+function applyFilters() {
+  currentFilters = {
+    q: searchInput.value.trim(),
+    status: statusFilter.value,
+    type: typeFilter.value
+  };
+  currentPage = 1;
+  loadItems();
+}
+
+filterForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  applyFilters();
+});
+statusFilter.addEventListener('change', applyFilters);
+typeFilter.addEventListener('change', applyFilters);
+searchInput.addEventListener('change', applyFilters);
+
+itemsPrev.addEventListener('click', () => {
+  if (currentPage > 1) {
+    currentPage -= 1;
+    loadItems();
+  }
+});
+
+itemsNext.addEventListener('click', () => {
+  currentPage += 1;
+  loadItems();
+});
+
+claimFilter.addEventListener('change', loadClaims);
 
 const user = await refreshSession();
 
 if (!user) {
   requireLogin('admin.html');
-  count.textContent = 'Login required';
-  showState('Please log in', 'Only admins can review claims.');
 } else if (user.role !== 'admin') {
-  count.textContent = 'Admins only';
-  showState('No permission', 'Your account does not have the admin role.');
+  showFeedback('Admin access is required to view this page.', 'error');
 } else {
-  try {
-    await loadClaims();
-  } catch (error) {
-    count.textContent = 'Connection problem';
-    showState('Could not load claims', error.message);
-  }
+  await Promise.all([loadStats(), loadItems(), loadClaims(), loadUsers()]);
 }

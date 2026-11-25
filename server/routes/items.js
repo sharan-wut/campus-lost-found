@@ -205,6 +205,17 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// GET /api/items/mine - the logged-in user's own reports, newest first.
+// This must appear before /:id, otherwise Express would treat "mine" as an id.
+router.get('/mine', protect, async (req, res, next) => {
+  try {
+    const items = await Item.find({ reportedBy: req.user.id }).sort({ createdAt: -1 }).lean();
+    res.json(items);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // GET /api/items/:id
 router.get('/:id', async (req, res, next) => {
   try {

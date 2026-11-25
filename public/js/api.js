@@ -93,6 +93,43 @@ export async function deleteItem(id) {
   });
 }
 
+export async function getMyItems() {
+  return request('/items/mine');
+}
+
+/* ---------- Admin ---------- */
+
+export async function getAdminItems(params = {}) {
+  const query = toQueryString(params);
+  return request(`/admin/items${query ? `?${query}` : ''}`);
+}
+
+export async function updateAdminItemStatus(id, status) {
+  return request(`/admin/items/${encodeURIComponent(id)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status })
+  });
+}
+
+export async function deleteAdminItem(id) {
+  return request(`/admin/items/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  });
+}
+
+export async function getAdminClaims(status = '') {
+  const query = toQueryString({ status });
+  return request(`/admin/claims${query ? `?${query}` : ''}`);
+}
+
+export async function getAdminUsers() {
+  return request('/admin/users');
+}
+
+export async function getAdminStats() {
+  return request('/admin/stats');
+}
+
 /* ---------- Authentication ---------- */
 
 export async function registerUser(payload) {
