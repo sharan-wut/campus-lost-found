@@ -223,12 +223,18 @@ router.get('/:id', async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Invalid item id.', errors: [] });
     }
 
-    const item = await Item.findById(req.params.id).lean();
+    const item = await Item.findById(req.params.id).populate('reportedBy', 'name').lean();
     if (!item) {
       return res.status(404).json({ success: false, message: 'Item not found.', errors: [] });
     }
 
-    res.json(item);
+    // Keep reportedBy as a plain id for existing ownership checks; expose the name separately.
+    const reporter = item.reportedBy && typeof item.reportedBy === 'object' ? item.reportedBy : null;
+    res.json({
+      ...item,
+      reportedBy: reporter ? reporter._id : item.reportedBy,
+      reporterName: reporter?.name || ''
+    });
   } catch (error) {
     next(error);
   }

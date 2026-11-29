@@ -8,7 +8,7 @@ Built with HTML5, CSS3, vanilla JavaScript ES modules, Node.js, Express, MongoDB
 
 ## Folder structure
 
-```text
+\`\`\`text
 campus-lost-found/
   server/
     server.js                   Express entry point
@@ -52,31 +52,31 @@ campus-lost-found/
   .gitignore                    Keeps node_modules and .env out of Git
   package.json                  Scripts and dependencies
   README.md                     This file
-```
+\`\`\`
 
 ## Setup
 
 Requirements: Node.js 18+, npm, and a running MongoDB (local or MongoDB Atlas).
 
-```bash
+\`\`\`bash
 cd campus-lost-found
 npm install
 copy .env.example .env        # Windows
 # cp .env.example .env        # macOS / Linux
-```
+\`\`\`
 
 `chart.js` is installed by `npm install`; the UMD build is also copied to `public/vendor/chart.umd.js` so the browser loads it from the same origin and the existing CSP does not need a CDN exception.
 
 Open `.env` and set these values:
 
-```dotenv
+\`\`\`dotenv
 PORT=5000
 NODE_ENV=development
 MONGO_URI=mongodb://127.0.0.1:27017/campus_lost_found
 JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRES_IN=7d
 SEED_ADMIN_PASSWORD=Admin123!
-```
+\`\`\`
 
 - Local MongoDB URI: `mongodb://127.0.0.1:27017/campus_lost_found`
 - Atlas URI: `mongodb+srv://USERNAME:PASSWORD@cluster0.abcde.mongodb.net/campus_lost_found?retryWrites=true&w=majority`
@@ -87,11 +87,11 @@ Never commit `.env`. It is already listed in `.gitignore`.
 
 ## Run
 
-```bash
+\`\`\`bash
 npm run seed     # clears old claims/items/users, then inserts 6 users, 28 items and 28 claims across 14 days
 npm run dev      # nodemon, restarts on file changes
 # npm start      # normal production-style start
-```
+\`\`\`
 
 Open <http://localhost:5000>.
 
@@ -132,9 +132,9 @@ These passwords are for local testing only. Change them before any real deployme
 
 Every error response has the shape:
 
-```json
+\`\`\`json
 { "success": false, "message": "Human-readable message", "errors": [] }
-```
+\`\`\`
 
 Validation errors put field details in `errors`, for example `[{ "field": "email", "message": "..." }]`.
 
@@ -205,77 +205,77 @@ Anything else returns a JSON 404. Unexpected failures return a JSON 500.
 
 Login as admin and save the token (Windows PowerShell):
 
-```powershell
+\`\`\`powershell
 $login = curl.exe -X POST "http://localhost:5000/api/auth/login" -H "Content-Type: application/json" -d '{"email":"admin@campus.edu","password":"Admin123!"}' | ConvertFrom-Json
 $token = $login.token
-```
+\`\`\`
 
 Register a student:
 
-```bash
+\`\`\`bash
 curl.exe -X POST "http://localhost:5000/api/auth/register" -H "Content-Type: application/json" -d '{"name":"Test Student","email":"test@campus.edu","password":"Student123!"}'
-```
+\`\`\`
 
 Create an item with the token (change the date to today if needed):
 
-```powershell
+\`\`\`powershell
 curl.exe -X POST "http://localhost:5000/api/items" -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"type":"lost","title":"Green umbrella","category":"Other","description":"Folded green umbrella with a broken tip. Left near the library entrance.","location":"Library - Entrance","date":"2026-01-15","imageUrl":""}'
-```
+\`\`\`
 
 Search (no token needed):
 
-```bash
+\`\`\`bash
 curl.exe "http://localhost:5000/api/items?q=umbrella&category=Other&sort=newest"
-```
+\`\`\`
 
 Submit a claim as a different logged-in user (use that user's token):
 
-```powershell
+\`\`\`powershell
 curl.exe -X POST "http://localhost:5000/api/items/PASTE_ITEM_ID/claims" -H "Content-Type: application/json" -H "Authorization: Bearer $studentToken" -d '{"message":"This umbrella has a broken green tip and my name tag is inside."}'
-```
+\`\`\`
 
 Admin views pending claims and approves one:
 
-```powershell
+\`\`\`powershell
 curl.exe "http://localhost:5000/api/claims?status=pending" -H "Authorization: Bearer $token"
 curl.exe -X PATCH "http://localhost:5000/api/claims/PASTE_CLAIM_ID" -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"status":"approved"}'
-```
+\`\`\`
 
 Mark the item returned:
 
-```powershell
+\`\`\`powershell
 curl.exe -X PATCH "http://localhost:5000/api/items/PASTE_ITEM_ID/returned" -H "Content-Type: application/json" -H "Authorization: Bearer $token"
-```
+\`\`\`
 
 Dashboard/API verification (use `$token` for admin and `$studentToken` for a normal user):
 
-```powershell
+\`\`\`powershell
 curl.exe "http://localhost:5000/api/admin/stats" -H "Authorization: Bearer $token"
 curl.exe -i "http://localhost:5000/api/admin/stats" -H "Authorization: Bearer $studentToken"
 curl.exe -i "http://localhost:5000/api/admin/stats"
 curl.exe -X PATCH "http://localhost:5000/api/admin/items/PASTE_ITEM_ID/status" -H "Content-Type: application/json" -H "Authorization: Bearer $token" -d '{"status":"returned"}'
 curl.exe "http://localhost:5000/api/items/mine" -H "Authorization: Bearer $studentToken"
-```
+\`\`\`
 
 Expected: admin stats `200`, normal user `403`, no token `401`, admin status update `200`, user's own items `200`.
 
 Protected route without a token should return 401:
 
-```bash
+\`\`\`bash
 curl.exe -i -X POST "http://localhost:5000/api/items"
-```
+\`\`\`
 
 Validation error should return 400 with `errors`:
 
-```bash
+\`\`\`bash
 curl.exe -X POST "http://localhost:5000/api/auth/register" -H "Content-Type: application/json" -d '{"name":"A","email":"bad","password":"123"}'
-```
+\`\`\`
 
 Invalid id should return 400:
 
-```bash
+\`\`\`bash
 curl.exe "http://localhost:5000/api/items/123abc"
-```
+\`\`\`
 
 ## How the pieces connect
 
@@ -304,7 +304,7 @@ curl.exe "http://localhost:5000/api/items/123abc"
 
 ## Suggested Git commits
 
-```text
+\`\`\`text
 chore: scaffold campus lost and found project
 feat: add mongoose item model and database connection
 feat: add REST API routes with validation and error handling
@@ -321,4 +321,4 @@ feat: upgrade user dashboard with listing and claim management
 feat: add admin tables and Chart.js dashboard charts
 chore: vendor chart.js and extend 14-day seed data
 docs: document dashboard endpoints and verification steps
-```
+\`\`\`

@@ -90,31 +90,65 @@ export function renderNav() {
   if (!container) return;
 
   const user = getStoredUser();
+  const page = window.location.pathname.split('/').pop() || 'index.html';
+  const current = (href) => (href === page ? ' aria-current="page"' : '');
 
   if (!getToken() || !user) {
     container.innerHTML = `
-      <a href="login.html">Login</a>
-      <a class="nav-register" href="register.html">Register</a>
+      <a href="login.html"${current('login.html')}>Log in</a>
+      <a class="btn btn-secondary btn-sm" href="register.html">Register</a>
     `;
     return;
   }
 
   const adminLink =
-    user.role === 'admin' ? '<a href="admin.html">Admin</a>' : '';
+    user.role === 'admin' ? `<a href="admin.html"${current('admin.html')}>Admin</a>` : '';
+  const letters = String(user.name || '?')
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 
   container.innerHTML = `
-    <span class="nav-user" title="${escapeHtml(user.email)}">Hi, ${escapeHtml(user.name)}</span>
-    <a href="dashboard.html">My Dashboard</a>
+    <a href="dashboard.html"${current('dashboard.html')}>My Dashboard</a>
     ${adminLink}
-    <button class="nav-logout" id="logout-button" type="button">Logout</button>
+    <span class="nav-user" title="${escapeHtml(user.email)}">
+      <span class="avatar" aria-hidden="true">${escapeHtml(letters)}</span>
+      <span class="nav-user-name">${escapeHtml(user.name)}</span>
+    </span>
+    <button class="nav-logout" id="logout-button" type="button">Log out</button>
   `;
 
   const logoutButton = document.getElementById('logout-button');
   if (logoutButton) logoutButton.addEventListener('click', logout);
 }
 
+/** Wire up the mobile hamburger menu if the toggle button is present. */
+function initMobileNav() {
+  const toggle = document.getElementById('nav-toggle');
+  const nav = document.getElementById('site-nav');
+  if (!toggle || !nav || toggle.dataset.bound) return;
+
+  toggle.dataset.bound = 'true';
+  toggle.addEventListener('click', () => {
+    const isOpen = nav.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    }
+  });
+}
+
 /** Render immediately, then quietly verify the token and render again if needed. */
 export async function initNav() {
+  initMobileNav();
   renderNav();
   await refreshSession();
   renderNav();

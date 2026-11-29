@@ -3,65 +3,73 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Log in to report items and follow claims." />
-    <title>Login | Campus Lost and Found</title>
+    <meta name="description" content="Log in to SAI University Lost &amp; Found." />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>Log in | SAI University Lost &amp; Found</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+  <body class="auth-body">
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="brand" href="index.html" aria-label="Campus Lost and Found home">
-          <span class="brand__mark" aria-hidden="true">LF</span>
-          <span>
-            <span class="brand__name">Campus Lost &amp; Found</span>
-            <span class="brand__sub">SAI University</span>
-          </span>
+    <div class="auth-layout">
+      <aside class="auth-aside" aria-hidden="true">
+        <a class="brand" href="index.html" tabindex="-1">
+          <span class="brand-mark">SAI</span>
+          <span class="brand-text"><strong>SAI University</strong><small>Lost &amp; Found</small></span>
         </a>
+        <div class="auth-quote">
+          <h2>Lost something on campus? Let&apos;s get it back.</h2>
+          <p>One shared board for every lost and found item at SAI University, with verified claims so things go back to their real owners.</p>
+        </div>
+        <dl class="auth-stats">
+          <div><dt>Verified claims</dt><dd>Owner checks</dd></div>
+          <div><dt>Campus-wide</dt><dd>Every building</dd></div>
+          <div><dt>Free</dt><dd>For all students</dd></div>
+        </dl>
+      </aside>
 
-        <nav class="site-nav" aria-label="Main navigation">
-          <a href="index.html">Board</a>
-          <a href="report.html">Report an item</a>
-          <span id="nav-auth"><a href="login.html" aria-current="page">Login</a></span>
-        </nav>
-      </div>
-    </header>
+      <main class="auth-main" id="main-content">
+        <div class="auth-top">
+          <a class="brand" href="index.html" aria-label="SAI University Lost and Found home">
+            <span class="brand-mark" aria-hidden="true">SAI</span>
+            <span class="brand-text"><strong>SAI University</strong><small>Lost &amp; Found</small></span>
+          </a>
+          <p class="auth-top-link">New here? <a href="register.html">Create an account</a></p>
+        </div>
 
-    <main id="main-content" class="page auth-page">
-      <div class="auth-card">
-        <p class="eyebrow eyebrow-dark">Welcome back</p>
-        <h1>Log in</h1>
-        <p class="auth-intro">Use your campus account to publish reports and claim items.</p>
+        <div class="auth-card">
+          <h1>Welcome back</h1>
+          <p>Log in to report items, submit claims and track their status.</p>
 
-        <form id="login-form" class="auth-form" novalidate>
-          <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@campus.edu" />
-            <p id="email-error" class="field-error" aria-live="polite"></p>
-          </div>
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="field">
+              <label for="email">Email</label>
+              <input class="input" id="email" name="email" type="email" required autocomplete="email" placeholder="you@campus.edu" aria-describedby="email-error" />
+              <p id="email-error" class="field-error" aria-live="polite"></p>
+            </div>
 
-          <div class="field">
-            <label for="password">Password</label>
-            <input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" />
-            <p id="password-error" class="field-error" aria-live="polite"></p>
-          </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input class="input" id="password" name="password" type="password" required minlength="8" autocomplete="current-password" aria-describedby="password-error" />
+              <p id="password-error" class="field-error" aria-live="polite"></p>
+            </div>
 
-          <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+            <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
 
-          <button id="submit-button" class="btn btn-primary btn-full" type="submit">Log in</button>
-        </form>
+            <button id="submit-button" class="btn btn-primary btn-lg btn-block" type="submit">Log in</button>
+          </form>
 
-        <p class="auth-switch">
-          New to the portal? <a href="register.html">Create an account</a>
-        </p>
-        <p class="auth-hint">Admin demo: admin@campus.edu with the password from README.md.</p>
-      </div>
-    </main>
-
-    <footer class="site-footer">
-      <p>Campus Lost and Found · Web Technology and Internet Programming · SAI University</p>
-    </footer>
+          <p class="auth-alt">Don&apos;t have an account? <a href="register.html">Register</a> · <a href="index.html">Browse items</a></p>
+        </div>
+      </main>
+    </div>
 
     <script type="module" src="js/login.js"></script>
   </body>

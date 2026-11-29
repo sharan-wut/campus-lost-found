@@ -1,0 +1,12 @@
+name: Local
+values:
+  - key: baseUrl
+    value: ''
+  - key: token
+    value: ''
+  - key: tokenOther
+    value: ''
+  - key: itemId
+    value: ''
+  - key: claimId
+    value: ''

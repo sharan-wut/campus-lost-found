@@ -11,33 +11,56 @@ import {
 } from './api.js';
 import { initNav, refreshSession, requireLogin } from './auth.js';
 import { renderClaimsList, bindReviewButtons } from './claims.js';
+import { icon } from './icons.js';
 import {
   escapeHtml,
   formatDate,
   toDateInputValue,
-  truncateText,
-  safeTypeClass,
-  safeStatusClass
+  renderStatusPill,
+  renderTypeBadge,
+  renderCategoryPlaceholder,
+  initials
 } from './utils.js';
 
+const greeting = document.getElementById('dashboard-greeting');
 const summary = document.getElementById('user-summary');
+const avatar = document.getElementById('user-avatar');
 const reportsGrid = document.getElementById('my-reports');
 const claimsList = document.getElementById('my-claims');
 const feedback = document.getElementById('dashboard-feedback');
+const reportsCount = document.getElementById('reports-count');
+const claimsCount = document.getElementById('claims-count');
 
-const CATEGORIES = [
-  'Electronics',
-  'Books',
-  'ID Cards',
-  'Clothing',
-  'Keys',
-  'Bags',
-  'Other'
-];
+const CATEGORIES = ['Electronics', 'Books', 'ID Cards', 'Clothing', 'Keys', 'Bags', 'Other'];
 
 let editingId = null;
 
 initNav();
+
+/* ---------- Tabs ---------- */
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+
+function selectTab(tab, focus = false) {
+  tabs.forEach((other) => {
+    const selected = other === tab;
+    other.setAttribute('aria-selected', String(selected));
+    other.tabIndex = selected ? 0 : -1;
+    document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
+  });
+  if (focus) tab.focus();
+}
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    selectTab(tabs[(index + step + tabs.length) % tabs.length], true);
+  });
+});
+
+/* ---------- Rendering ---------- */
 
 function showFeedback(message, kind = 'success') {
   if (!feedback) return;
@@ -46,9 +69,10 @@ function showFeedback(message, kind = 'success') {
   feedback.hidden = false;
 }
 
-function renderState(container, title, message, link = '') {
+function renderState(container, title, message, link = '', kind = 'empty') {
   container.innerHTML = `
-    <div class="state">
+    <div class="state state-${kind}">
+      <span class="state-icon">${icon(kind === 'error' ? 'alert' : 'inbox', 'icon-lg')}</span>
       <h3>${escapeHtml(title)}</h3>
       <p>${escapeHtml(message)}</p>
       ${link}
@@ -94,42 +118,46 @@ function renderEditForm(item) {
         </label>
       </div>
       <div class="edit-form__actions">
-        <button class="btn btn-primary btn-small" type="submit">Save changes</button>
-        <button class="btn btn-quiet btn-small" type="button" data-action="cancel-edit">Cancel</button>
+        <button class="btn btn-primary btn-sm" type="submit">Save changes</button>
+        <button class="btn btn-secondary btn-sm" type="button" data-action="cancel-edit">Cancel</button>
       </div>
     </form>
   `;
 }
 
-function renderReportCard(item, pendingCount) {
+function renderReportRow(item, claims) {
   const itemId = String(item._id);
-  const reviewButton = pendingCount
-    ? `<button class="btn btn-primary btn-small" type="button" data-action="review" data-id="${escapeHtml(itemId)}">Review ${pendingCount} pending claim${pendingCount === 1 ? '' : 's'}</button>`
-    : '';
+  const href = `item.html?id=${encodeURIComponent(itemId)}`;
+  const pendingCount = claims.filter((claim) => claim.status === 'pending').length;
+  const thumb = item.imageUrl
+    ? `<img src="${escapeHtml(item.imageUrl)}" alt="" loading="lazy" />`
+    : renderCategoryPlaceholder(item.category);
+  const countLabel = `${claims.length} claim${claims.length === 1 ? '' : 's'}${pendingCount ? ` · ${pendingCount} pending` : ''}`;
 
   return `
-    <article class="item-card ${safeTypeClass(item.type)}">
-      <div class="card-spine" aria-hidden="true">${escapeHtml(item.type)}</div>
-      <div class="card-body">
-        <div class="card-top">
-          <p class="card-id">LF-${escapeHtml(itemId.slice(-6).toUpperCase())}</p>
-          <span class="status-pill ${safeStatusClass(item.status)}">${escapeHtml(item.status)}</span>
-        </div>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p class="card-meta">${escapeHtml(item.category)} · ${escapeHtml(item.location)}</p>
-        <p class="card-desc">${escapeHtml(truncateText(item.description, 110))}</p>
-        <div class="card-foot">
-          <time class="card-time" datetime="${escapeHtml(item.date)}">${escapeHtml(formatDate(item.date))}</time>
-          <a class="card-link" href="item.html?id=${encodeURIComponent(itemId)}">View details →</a>
+    <article class="manage-row">
+      <div class="manage-main">
+        <a class="manage-thumb" href="${href}" tabindex="-1" aria-hidden="true">${thumb}</a>
+        <div class="manage-info">
+          <div class="manage-badges">
+            ${renderTypeBadge(item.type)}
+            ${renderStatusPill(item.status)}
+          </div>
+          <h3><a href="${href}">${escapeHtml(item.title)}</a></h3>
+          <ul class="meta-list">
+            <li>${icon('mapPin')}<span>${escapeHtml(item.location)}</span></li>
+            <li>${icon('calendar')}<span>${escapeHtml(formatDate(item.date))}</span></li>
+            <li class="claim-count${pendingCount ? ' has-pending' : ''}">${icon('message')}<span>${countLabel}</span></li>
+          </ul>
         </div>
         <div class="manage-actions">
-          <button class="btn btn-quiet btn-small" type="button" data-action="edit" data-id="${escapeHtml(itemId)}">Edit</button>
-          <button class="btn btn-quiet btn-small" type="button" data-action="delete" data-id="${escapeHtml(itemId)}">Delete</button>
-          ${reviewButton}
+          ${claims.length ? `<button class="btn btn-${pendingCount ? 'primary' : 'secondary'} btn-sm" type="button" data-action="review" data-id="${escapeHtml(itemId)}" aria-expanded="false">Review claims</button>` : ''}
+          <button class="btn btn-secondary btn-sm" type="button" data-action="edit" data-id="${escapeHtml(itemId)}">${icon('pencil')}Edit</button>
+          <button class="btn btn-danger btn-sm" type="button" data-action="delete" data-id="${escapeHtml(itemId)}">${icon('trash')}<span class="sr-only">Delete ${escapeHtml(item.title)}</span><span aria-hidden="true">Delete</span></button>
         </div>
-        <div class="review-panel" data-review-panel="${escapeHtml(itemId)}" hidden></div>
-        ${editingId === itemId ? renderEditForm(item) : ''}
       </div>
+      <div class="review-panel" data-review-panel="${escapeHtml(itemId)}" hidden></div>
+      ${editingId === itemId ? renderEditForm(item) : ''}
     </article>
   `;
 }
@@ -137,22 +165,22 @@ function renderReportCard(item, pendingCount) {
 async function loadMyItems() {
   try {
     const items = await getMyItems();
+    reportsCount.textContent = String(items.length);
     if (!items.length) {
       renderState(
         reportsGrid,
         'No listings yet',
-        'Publish your first lost or found notice.',
-        '<a class="btn btn-primary btn-small" href="report.html">Report an item</a>'
+        'Publish your first lost or found notice and it will appear here.',
+        '<a class="btn btn-primary btn-sm" href="report.html">Report an item</a>'
       );
       return;
     }
 
-    // Ask for claims on each listing so owners can see a pending count and review button.
+    // Ask for claims on each listing so owners can see a claim count and review button.
     const claimResults = await Promise.all(
       items.map(async (item) => {
         try {
-          const claims = await getItemClaims(String(item._id));
-          return [String(item._id), claims];
+          return [String(item._id), await getItemClaims(String(item._id))];
         } catch {
           return [String(item._id), []];
         }
@@ -161,24 +189,29 @@ async function loadMyItems() {
     const claimsByItem = new Map(claimResults);
 
     reportsGrid.innerHTML = items
-      .map((item) => {
-        const pendingCount = (claimsByItem.get(String(item._id)) || []).filter(
-          (claim) => claim.status === 'pending'
-        ).length;
-        return renderReportCard(item, pendingCount);
-      })
+      .map((item) => renderReportRow(item, claimsByItem.get(String(item._id)) || []))
       .join('');
   } catch (error) {
-    renderState(reportsGrid, 'Could not load your listings', error.message);
+    renderState(reportsGrid, 'Could not load your listings', error.message, '', 'error');
   }
 }
 
 async function loadMyClaims() {
   try {
     const claims = await getMyClaims();
-    claimsList.innerHTML = renderClaimsList(claims, { canReview: false, showClaimant: false });
+    claimsCount.textContent = String(claims.length);
+    if (!claims.length) {
+      renderState(
+        claimsList,
+        'No claims submitted yet',
+        'When you claim an item, you can follow its review status here.',
+        '<a class="btn btn-secondary btn-sm" href="index.html">Browse items</a>'
+      );
+      return;
+    }
+    claimsList.innerHTML = renderClaimsList(claims, { canReview: false, showClaimant: false, showTracker: true });
   } catch (error) {
-    renderState(claimsList, 'Could not load your claims', error.message);
+    renderState(claimsList, 'Could not load your claims', error.message, '', 'error');
   }
 }
 
@@ -189,12 +222,13 @@ async function openReviewPanel(itemId, button) {
 
   if (!panel.hidden) {
     panel.hidden = true;
-    button.textContent = 'Review claims';
+    button.setAttribute('aria-expanded', 'false');
     return;
   }
 
   panel.hidden = false;
-  panel.innerHTML = '<div class="state"><h3>Loading claims...</h3></div>';
+  button.setAttribute('aria-expanded', 'true');
+  panel.innerHTML = '<p class="muted">Loading claims...</p>';
 
   try {
     const claims = await getItemClaims(itemId);
@@ -209,11 +243,11 @@ async function openReviewPanel(itemId, button) {
       showFeedback(`Claim ${status}.`);
     });
   } catch (error) {
-    panel.innerHTML = `<div class="state state-error"><h3>Could not load claims</h3><p>${escapeHtml(error.message)}</p></div>`;
+    panel.innerHTML = `<div class="state state-error state-compact"><h3>Could not load claims</h3><p>${escapeHtml(error.message)}</p></div>`;
   }
 }
 
-// Event delegation: one listener handles every Edit/Delete/Review button in the grid.
+// Event delegation: one listener handles every Edit/Delete/Review button in the list.
 reportsGrid.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-action]');
   if (!button) return;
@@ -286,6 +320,11 @@ if (!user) {
   requireLogin('dashboard.html');
   summary.textContent = 'Please log in to view your dashboard.';
 } else {
-  summary.textContent = `Signed in as ${user.name} (${user.email}) · role: ${user.role}`;
+  const firstName = String(user.name || '').split(/\s+/)[0] || 'there';
+  const hour = new Date().getHours();
+  const timeOfDay = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  greeting.textContent = `Good ${timeOfDay}, ${firstName}`;
+  summary.textContent = `${user.email} · ${user.role === 'admin' ? 'Administrator' : 'Student account'}`;
+  avatar.innerHTML = initials(user.name);
   await Promise.all([loadMyItems(), loadMyClaims()]);
 }

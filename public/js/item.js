@@ -2,13 +2,15 @@
 // Loads and renders exactly one item using the id in the address bar.
 
 import { getItem } from './api.js';
-import { initNav } from './auth.js';
+import { initNav, getStoredUser } from './auth.js';
 import { setupClaimArea } from './claims.js';
+import { icon } from './icons.js';
 import {
   escapeHtml,
   formatDate,
-  safeTypeClass,
-  safeStatusClass
+  renderStatusPill,
+  renderTypeBadge,
+  renderCategoryPlaceholder
 } from './utils.js';
 
 const detail = document.getElementById('item-detail');
@@ -17,81 +19,72 @@ const id = new URLSearchParams(window.location.search).get('id');
 initNav();
 
 function renderState(title, message) {
-  detail.className = 'detail-card';
+  detail.setAttribute('aria-busy', 'false');
   detail.innerHTML = `
     <div class="state state-error">
+      <span class="state-icon">${icon('alert', 'icon-lg')}</span>
       <h3>${escapeHtml(title)}</h3>
       <p>${escapeHtml(message)}</p>
-      <a class="btn btn-primary btn-small" href="index.html">Back to the board</a>
+      <a class="btn btn-primary btn-sm" href="index.html">Back to listings</a>
     </div>
   `;
+}
+
+function fact(iconName, label, value) {
+  return `
+    <div class="fact">
+      <dt>${icon(iconName)}${escapeHtml(label)}</dt>
+      <dd>${value}</dd>
+    </div>`;
 }
 
 function renderItem(item) {
   const itemId = String(item._id || '');
-  const typeClass = safeTypeClass(item.type);
-  const legendClass = item.type === 'found' ? 'legend-found' : 'legend-lost';
-  const statusClass = safeStatusClass(item.status);
-  const shortCode = itemId.slice(-6).toUpperCase() || 'NEW';
+  const user = getStoredUser();
+  const isOwner = user && String(item.reportedBy) === String(user.id);
+  const reporter = isOwner ? 'You' : item.reporterName || 'Campus member';
 
-  const image = item.imageUrl
-    ? `<img class="detail-image" src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)} photo" />`
-    : '<div class="image-fallback">No photo added to this report</div>';
+  const media = item.imageUrl
+    ? `<img src="${escapeHtml(item.imageUrl)}" alt="Photo of ${escapeHtml(item.title)}" />`
+    : renderCategoryPlaceholder(item.category);
 
-  detail.className = `detail-card ${typeClass}`;
+  detail.setAttribute('aria-busy', 'false');
   detail.innerHTML = `
-    <div class="detail-top">
-      <div>
-        <p class="detail-id">NOTICE LF-${escapeHtml(shortCode)}</p>
-        <h2>${escapeHtml(item.title)}</h2>
+    <div class="detail-main">
+      <div class="detail-frame">
+        ${renderTypeBadge(item.type)}
+        ${media}
       </div>
-      <div class="detail-actions">
-        <span class="legend-chip ${legendClass}">${escapeHtml(item.type)}</span>
-        <span class="status-pill ${statusClass}">${escapeHtml(item.status)}</span>
-      </div>
+
+      <article class="card detail-info">
+        <div class="detail-top">
+          ${renderStatusPill(item.status)}
+          <span class="card-category">${escapeHtml(item.category)}</span>
+          <span class="detail-id">REF #${escapeHtml(itemId.slice(-6).toUpperCase())}</span>
+        </div>
+        <h1>${escapeHtml(item.title)}</h1>
+        <p class="detail-description">${escapeHtml(item.description)}</p>
+
+        <dl class="fact-list">
+          ${fact('tag', 'Category', escapeHtml(item.category))}
+          ${fact('mapPin', 'Location', escapeHtml(item.location))}
+          ${fact('calendar', item.type === 'found' ? 'Date found' : 'Date lost', escapeHtml(formatDate(item.date)))}
+          ${fact('clock', 'Date reported', escapeHtml(formatDate(item.createdAt)))}
+          ${fact('circleDot', 'Status', renderStatusPill(item.status))}
+          ${fact('user', 'Reported by', escapeHtml(reporter))}
+        </dl>
+      </article>
     </div>
 
-    <div class="detail-body">
-      <div class="detail-grid">
-        <div>
-          ${image}
-          <h3>Description</h3>
-          <p class="detail-description">${escapeHtml(item.description)}</p>
-        </div>
-
-        <div>
-          <h3>Report facts</h3>
-          <dl class="fact-list">
-            <div class="fact">
-              <dt>Category</dt>
-              <dd>${escapeHtml(item.category)}</dd>
-            </div>
-            <div class="fact">
-              <dt>Campus location</dt>
-              <dd>${escapeHtml(item.location)}</dd>
-            </div>
-            <div class="fact">
-              <dt>Date of incident</dt>
-              <dd>${escapeHtml(formatDate(item.date))}</dd>
-            </div>
-            <div class="fact">
-              <dt>Posted on</dt>
-              <dd>${escapeHtml(formatDate(item.createdAt))}</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <section id="claim-area" aria-live="polite"></section>
-    </div>
+    <aside class="detail-aside" id="claim-area" aria-label="Claim actions" aria-live="polite"></aside>
   `;
 
-  document.title = `${item.title} | Campus Lost and Found`;
+  document.title = `${item.title} | SAI University Lost & Found`;
 }
 
 async function loadItem() {
   if (!id) {
-    renderState('No report selected', 'Open a report from the board to see its details.');
+    renderState('No report selected', 'Open a report from the listings to see its details.');
     return;
   }
 

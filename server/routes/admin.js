@@ -207,9 +207,10 @@ router.get('/stats', async (req, res, next) => {
       users,
       claims,
       pendingClaims,
+      openItems,
+      returnedItems,
       categoryRows,
       typeRows,
-      statusRows,
       claimStatusRows,
       dayRows
     ] = await Promise.all([
@@ -217,9 +218,10 @@ router.get('/stats', async (req, res, next) => {
       countDocuments(User),
       countDocuments(Claim),
       countDocuments(Claim, { status: 'pending' }),
+      countDocuments(Item, { status: 'open' }),
+      countDocuments(Item, { status: 'returned' }),
       groupByField(Item, 'category'),
       groupByField(Item, 'type'),
-      groupByField(Item, 'status'),
       groupByField(Claim, 'status'),
       Item.aggregate([
         { $match: { createdAt: { $gte: since } } },
@@ -239,10 +241,9 @@ router.get('/stats', async (req, res, next) => {
     const itemsPerDay = dates.map((date) => ({ date, count: countsByDate.get(date) || 0 }));
 
     res.json({
-      totals: { items, users, claims, pendingClaims },
+      totals: { items, users, claims, pendingClaims, openItems, returnedItems },
       itemsByCategory: categoryRows,
       itemsByType: fillFixedLabels(typeRows, 'type', ITEM_TYPES),
-      itemsByStatus: fillFixedLabels(statusRows, 'status', ITEM_STATUSES),
       claimsByStatus: fillFixedLabels(claimStatusRows, 'status', CLAIM_STATUSES),
       itemsPerDay
     });

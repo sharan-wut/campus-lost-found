@@ -3,7 +3,7 @@
 
 import { createItem } from './api.js';
 import { initNav, requireLogin } from './auth.js';
-import { toDateInputValue } from './utils.js';
+import { toDateInputValue, debounce } from './utils.js';
 
 initNav();
 requireLogin('report.html');
@@ -147,6 +147,7 @@ form.addEventListener('submit', async (event) => {
   }
 
   submitButton.disabled = true;
+  submitButton.setAttribute('aria-busy', 'true');
   submitButton.textContent = 'Publishing...';
 
   try {
@@ -159,6 +160,7 @@ form.addEventListener('submit', async (event) => {
     showFeedback(error.message || 'Could not publish the report.', 'error', error.details);
   } finally {
     submitButton.disabled = false;
+    submitButton.removeAttribute('aria-busy');
     submitButton.textContent = 'Publish report';
   }
 });
@@ -173,3 +175,42 @@ form.addEventListener('submit', async (event) => {
 form.querySelectorAll('input[name="type"]').forEach((radio) => {
   radio.addEventListener('change', () => setError('type', ''));
 });
+
+// Live photo preview for the optional image link.
+const preview = document.getElementById('image-preview');
+const previewText = document.getElementById('image-preview-text');
+const imageInput = document.getElementById('imageUrl');
+
+function resetPreview(message = 'Image preview appears here', isError = false) {
+  preview.querySelector('img')?.remove();
+  preview.classList.remove('has-image');
+  preview.classList.toggle('has-error', isError);
+  previewText.parentElement.hidden = false;
+  previewText.textContent = message;
+}
+
+function updatePreview() {
+  const url = imageInput.value.trim();
+  if (!url || !/^https?:\/\//i.test(url)) {
+    resetPreview(url ? 'Enter a full http(s) link to preview' : undefined);
+    return;
+  }
+
+  const img = new Image();
+  img.alt = 'Preview of the item photo';
+  img.addEventListener('load', () => {
+    if (imageInput.value.trim() !== url) return;
+    preview.querySelector('img')?.remove();
+    preview.classList.remove('has-error');
+    preview.classList.add('has-image');
+    previewText.parentElement.hidden = true;
+    preview.append(img);
+  });
+  img.addEventListener('error', () => {
+    if (imageInput.value.trim() === url) resetPreview('Could not load an image from that link', true);
+  });
+  img.src = url;
+}
+
+imageInput.addEventListener('input', debounce(updatePreview, 400));
+form.addEventListener('reset', () => resetPreview());

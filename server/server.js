@@ -27,16 +27,17 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // --- Security middleware -----------------------------------------------------
-// Helmet sets safer HTTP headers. The CSP below allows our own CSS/JS and https images,
-// but blocks inline scripts, which helps protect against XSS.
+// Helmet sets safer HTTP headers. The CSP below allows our own CSS/JS, the pinned
+// Chart.js CDN script and https images, but blocks inline scripts to reduce XSS risk.
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
         imgSrc: ["'self'", 'data:', 'https:'],
-        styleSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
         connectSrc: ["'self'"],
         objectSrc: ["'none'"],
         upgradeInsecureRequests: []

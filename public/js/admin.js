@@ -12,8 +12,9 @@ import {
 } from './api.js';
 import { initNav, refreshSession, requireLogin } from './auth.js';
 import { renderClaimsList, bindReviewButtons } from './claims.js';
-import { renderAdminCharts } from './charts.js';
-import { escapeHtml, formatDate, safeStatusClass } from './utils.js';
+import { renderAdminCharts, showChartsUnavailable } from './charts.js';
+import { icon } from './icons.js';
+import { escapeHtml, formatDate, renderStatusPill, initials } from './utils.js';
 
 const ITEM_STATUSES = ['open', 'claimed', 'returned'];
 
@@ -63,17 +64,20 @@ function titleCase(value) {
 /** Update the four numbers and hand the aggregation result to charts.js. */
 async function loadStats() {
   try {
-    const result = await getAdminStats();
-    const totals = result.stats?.totals || {};
+    // api.js already returns the parsed JSON body, so use it directly.
+    const stats = await getAdminStats();
+    const totals = stats.totals || {};
     statItems.textContent = totals.items ?? 0;
     statUsers.textContent = totals.users ?? 0;
     statClaims.textContent = totals.claims ?? 0;
     statPending.textContent = totals.pendingClaims ?? 0;
-    renderAdminCharts(result.stats);
+    // charts.js destroys old instances before redrawing, so refreshes never stack charts.
+    renderAdminCharts(stats);
   } catch (error) {
     [statItems, statUsers, statClaims, statPending].forEach((node) => {
       node.textContent = '—';
     });
+    showChartsUnavailable('Statistics are unavailable. Please try again.');
     showFeedback(error.message || 'Could not load statistics.', 'error');
   }
 }
@@ -86,10 +90,10 @@ async function loadItems() {
 
   try {
     const result = await getAdminItems(params);
-    const items = result.data || [];
+    const items = result.items || [];
     const pagination = result.pagination || { page: 1, pages: 1, total: items.length };
 
-    itemsPageInfo.textContent = `${result.count || 0} of ${pagination.total} · page ${pagination.page}/${pagination.pages}`;
+    itemsPageInfo.textContent = `${items.length} of ${pagination.total} · page ${pagination.page}/${pagination.pages}`;
     itemsPrev.disabled = pagination.page <= 1;
     itemsNext.disabled = pagination.page >= pagination.pages;
 
@@ -113,7 +117,7 @@ async function loadItems() {
               <small class="table-sub">${titleCase(item.type)} · ${escapeHtml(item.category)}</small>
             </td>
             <td>${escapeHtml(item.location)}</td>
-            <td><span class="status-pill ${safeStatusClass(item.status)}">${escapeHtml(item.status)}</span></td>
+            <td>${renderStatusPill(item.status)}</td>
             <td>${escapeHtml(formatDate(item.date))}</td>
             <td>
               <select data-item-status data-id="${escapeHtml(itemId)}" data-previous="${escapeHtml(item.status)}" aria-label="Change status for ${escapeHtml(item.title)}">
@@ -121,7 +125,9 @@ async function loadItems() {
               </select>
             </td>
             <td>
-              <button class="btn btn-quiet btn-small" type="button" data-delete-item data-id="${escapeHtml(itemId)}">Delete</button>
+              <div class="cell-actions">
+                <button class="btn btn-danger btn-sm" type="button" data-delete-item data-id="${escapeHtml(itemId)}" aria-label="Delete ${escapeHtml(item.title)}">${icon('trash')}Delete</button>
+              </div>
             </td>
           </tr>
         `;
@@ -135,8 +141,9 @@ async function loadItems() {
 async function loadClaims() {
   try {
     const result = await getAdminClaims(claimFilter.value);
-    const claims = result.data || [];
-    claimCount.textContent = `${result.count || 0} claim${result.count === 1 ? '' : 's'}`;
+    // /api/admin/claims returns a bare array, not a { data } wrapper.
+    const claims = Array.isArray(result) ? result : [];
+    claimCount.textContent = `${claims.length} claim${claims.length === 1 ? '' : 's'}`;
 
     claimsContainer.innerHTML = renderClaimsList(claims, {
       canReview: true,
@@ -157,7 +164,8 @@ async function loadClaims() {
 async function loadUsers() {
   try {
     const result = await getAdminUsers();
-    const users = result.data || [];
+    // /api/admin/users also returns a bare array.
+    const users = Array.isArray(result) ? result : [];
 
     if (!users.length) {
       renderState(usersBody, 'No users found', 'Registered users appear here.', 4);
@@ -168,7 +176,7 @@ async function loadUsers() {
       .map(
         (user) => `
           <tr>
-            <td>${escapeHtml(user.name)}</td>
+            <td><span class="cell-user"><span class="avatar" aria-hidden="true">${initials(user.name)}</span>${escapeHtml(user.name)}</span></td>
             <td>${escapeHtml(user.email)}</td>
             <td><span class="role-pill ${user.role === 'admin' ? 'role-pill--admin' : ''}">${escapeHtml(user.role)}</span></td>
             <td>${escapeHtml(formatDate(user.createdAt))}</td>
